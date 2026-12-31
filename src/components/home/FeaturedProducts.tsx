@@ -79,12 +79,12 @@ export default function FeaturedProducts({ products = FALLBACK_PRODUCTS }: Featu
               className="group flex w-full max-w-[420px] flex-col overflow-hidden rounded-[2rem] border border-cream-300/50 bg-white shadow-[0_8px_30px_rgba(2,44,34,0.08)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_28px_60px_rgba(2,44,34,0.18)] sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)]"
             >
               <div className="relative flex h-56 items-center justify-center overflow-hidden">
-                <div className="premium-gradient absolute inset-0" />
+                <div className="absolute inset-0 bg-gradient-to-br from-cream-50 via-white to-cream-200" />
                 <div
-                  className="absolute inset-0 opacity-60"
+                  className="absolute inset-0 opacity-70"
                   style={{
                     background:
-                      'radial-gradient(ellipse 60% 60% at 75% 20%, rgba(250, 204, 21, 0.28) 0%, transparent 60%)',
+                      'radial-gradient(ellipse 60% 60% at 75% 20%, rgba(234, 179, 8, 0.16) 0%, transparent 60%)',
                   }}
                 />
                 <ProductImageShowcase product={product} />
