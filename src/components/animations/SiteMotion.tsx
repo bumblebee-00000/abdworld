@@ -1,59 +1,21 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const REVEAL_SELECTOR = "main h1, main h2, main h3, main h4, main p, main li";
 
-function splitTextIntoLetters(element: HTMLElement) {
-  if (element.dataset.letterReveal === "true") return;
-
-  const accessibleText = element.textContent?.replace(/\s+/g, " ").trim() ?? "";
-  if (!accessibleText) return;
-  if (!element.hasAttribute("aria-label")) element.setAttribute("aria-label", accessibleText);
-
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const textNodes: Text[] = [];
-  while (walker.nextNode()) {
-    if (walker.currentNode.textContent?.trim()) textNodes.push(walker.currentNode as Text);
-  }
-
-  let letterIndex = 0;
-  textNodes.forEach((textNode) => {
-    const fragment = document.createDocumentFragment();
-    const segments = textNode.data.match(/\s+|[^\s]+/gu) ?? [];
-    segments.forEach((segment) => {
-      if (/^\s+$/u.test(segment)) {
-        fragment.append(document.createTextNode(segment));
-        return;
-      }
-
-      const word = document.createElement("span");
-      word.className = "letter-reveal-word";
-      Array.from(segment).forEach((character) => {
-        const letter = document.createElement("span");
-        letter.className = "letter-reveal-char";
-        letter.setAttribute("aria-hidden", "true");
-        letter.style.setProperty("--letter-delay", `${Math.min(letterIndex * 18, 920)}ms`);
-        letter.textContent = character;
-        word.append(letter);
-        letterIndex += 1;
-      });
-      fragment.append(word);
-    });
-    textNode.replaceWith(fragment);
-  });
-
-  element.dataset.letterReveal = "true";
-}
-
 export default function SiteMotion({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
   const [showIntro, setShowIntro] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const frame = window.requestAnimationFrame(() => setShowIntro(true));
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 160 : 1050;
-    const timer = window.setTimeout(() => setShowIntro(false), duration);
+    const timer = window.setTimeout(() => setShowIntro(false), 760);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
@@ -87,8 +49,6 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       if (!(element instanceof HTMLElement) || element.closest("[aria-hidden='true'], [data-no-scroll-reveal]")) return;
       if (element.classList.contains("scroll-reveal-text") || element.classList.contains("scroll-reveal-heading")) return;
       const isHeading = /^H[1-4]$/.test(element.tagName);
-      const isShortCopy = element.tagName === "P" && (element.textContent?.trim().length ?? Infinity) <= 48;
-      if (isHeading || isShortCopy) splitTextIntoLetters(element);
       element.classList.add(isHeading ? "scroll-reveal-heading" : "scroll-reveal-text");
       const bounds = element.getBoundingClientRect();
       if (bounds.top < window.innerHeight && bounds.bottom > 0) {
@@ -226,7 +186,20 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {children}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={pathname}
+          initial={{ opacity: reduceMotion ? 1 : 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: reduceMotion ? 1 : 0 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.24,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
       <AnimatePresence>
         {showIntro && (
           <motion.div

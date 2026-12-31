@@ -26,8 +26,8 @@ export function ScrollReveal({
   children,
   direction = "up",
   delay = 0,
-  duration = 0.7,
-  distance = 48,
+  duration = 0.55,
+  distance = 24,
   once = true,
   className,
   ...rest
@@ -45,7 +45,7 @@ export function ScrollReveal({
       initial={{ opacity: 0, x: axis.x * distance, y: axis.y * distance }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once, amount: 0.25 }}
-      transition={{ duration, delay, ease: "easeOut" }}
+      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       {...rest}
     >
       {children}

@@ -232,14 +232,14 @@
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
+  50% { transform: translateY(-6px); }
 }
 
 @keyframes grain {
   0% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
-  25% { transform: translateY(-20px) rotate(5deg); opacity: 0.5; }
-  50% { transform: translateY(-40px) rotate(-3deg); opacity: 0.3; }
-  75% { transform: translateY(-20px) rotate(4deg); opacity: 0.5; }
+  25% { transform: translateY(-12px) rotate(3deg); opacity: 0.45; }
+  50% { transform: translateY(-24px) rotate(-2deg); opacity: 0.3; }
+  75% { transform: translateY(-12px) rotate(2deg); opacity: 0.45; }
   100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
 }
 
@@ -254,8 +254,8 @@
 }
 
 @keyframes drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
-  50% { transform: translate3d(18px, -16px, 0) rotate(4deg); }
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(10px, -9px, 0) rotate(2deg); }
 }
 
 @keyframes grain-shimmer {
@@ -288,51 +288,30 @@
 
 .scroll-reveal-text,
 .scroll-reveal-heading {
-  transition: opacity 560ms ease, transform 560ms ease, clip-path 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1), filter 560ms ease;
 }
 
 .scroll-reveal-pending {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translate3d(0, 12px, 0);
+  filter: blur(3px);
 }
 
 .scroll-reveal-pending.scroll-reveal-heading {
-  clip-path: inset(0 100% 0 0);
+  transform: translate3d(0, 18px, 0) scale(0.99);
 }
 
 .scroll-reveal-pending.is-in-view {
   opacity: 1;
-  transform: translateY(0);
-}
-
-.scroll-reveal-pending.scroll-reveal-heading.is-in-view {
-  clip-path: inset(0 0 0 0);
-}
-
-.letter-reveal-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.letter-reveal-char {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(0.32em) rotateX(-55deg);
-  transform-origin: 50% 100%;
-  transition: opacity 240ms ease, transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--letter-delay, 0ms);
-}
-
-.is-in-view .letter-reveal-char {
-  opacity: 1;
-  transform: translateY(0) rotateX(0);
+  transform: none;
+  filter: blur(0);
 }
 
 button:not(:disabled),
 input[type="submit"]:not(:disabled),
 [role="button"]:not([aria-disabled="true"]),
 a.inline-flex {
-  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 220ms ease, background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease, background-color 220ms ease, color 220ms ease, border-color 220ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -340,14 +319,14 @@ button:not(:disabled):hover,
 input[type="submit"]:not(:disabled):hover,
 [role="button"]:not([aria-disabled="true"]):hover,
 a.inline-flex:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.04);
 }
 
 button:not(:disabled):active,
 input[type="submit"]:not(:disabled):active,
 [role="button"]:not([aria-disabled="true"]):active,
 a.inline-flex:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
   filter: brightness(0.9);
 }
 
@@ -390,7 +369,7 @@ a.inline-flex:active {
 }
 
 .button-ripple-active::after {
-  animation: button-ripple 520ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation: button-ripple 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .button-auto-loading {
@@ -516,12 +495,7 @@ a.inline-flex:active {
   .scroll-reveal-pending {
     opacity: 1;
     transform: none;
-  }
-
-  .letter-reveal-char {
-    opacity: 1;
-    transform: none;
-    transition: none;
+    filter: none;
   }
 
   button:not(:disabled),
