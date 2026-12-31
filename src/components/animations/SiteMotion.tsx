@@ -4,7 +4,64 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-const REVEAL_SELECTOR = "main h1, main h2, main h3, main h4, main p, main li";
+const REVEAL_SELECTOR =
+  "main h1, main h2, main h3, main h4, main p, main li, footer h1, footer h2, footer h3, footer h4, footer p, footer li";
+
+function splitTextIntoLetters(element: HTMLElement) {
+  if (element.dataset.letterReveal === "true") return;
+  if (element.querySelector("a, button, input, select, textarea, [role='button'], [role='link']")) return;
+
+  const accessibleText = element.textContent?.replace(/\s+/g, " ").trim() ?? "";
+  if (!accessibleText) return;
+  const isHeading = /^H[1-4]$/.test(element.tagName);
+
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent?.trim()) textNodes.push(walker.currentNode as Text);
+  }
+
+  const characterCount = textNodes.reduce((count, node) => count + Array.from(node.data).length, 0);
+  if (characterCount === 0) return;
+  const delayPerCharacter = Math.min(22, 1800 / characterCount);
+  let letterIndex = 0;
+  const screenReaderText = isHeading ? null : document.createElement("span");
+
+  if (isHeading && !element.hasAttribute("aria-label")) {
+    element.setAttribute("aria-label", accessibleText);
+  } else if (screenReaderText) {
+    screenReaderText.className = "sr-only";
+    screenReaderText.textContent = accessibleText;
+  }
+
+  textNodes.forEach((textNode) => {
+    const fragment = document.createDocumentFragment();
+    const segments = textNode.data.match(/\s+|[^\s]+/gu) ?? [];
+    segments.forEach((segment) => {
+      if (/^\s+$/u.test(segment)) {
+        fragment.append(document.createTextNode(segment));
+        return;
+      }
+
+      const word = document.createElement("span");
+      word.className = "letter-reveal-word";
+      Array.from(segment).forEach((character) => {
+        const letter = document.createElement("span");
+        letter.className = "letter-reveal-char";
+        letter.setAttribute("aria-hidden", "true");
+        letter.style.setProperty("--letter-delay", `${Math.round(letterIndex * delayPerCharacter)}ms`);
+        letter.textContent = character;
+        word.append(letter);
+        letterIndex += 1;
+      });
+      fragment.append(word);
+    });
+    textNode.replaceWith(fragment);
+  });
+
+  if (screenReaderText) element.append(screenReaderText);
+  element.dataset.letterReveal = "true";
+}
 
 export default function SiteMotion({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -48,6 +105,8 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
     const observeText = (element: Element) => {
       if (!(element instanceof HTMLElement) || element.closest("[aria-hidden='true'], [data-no-scroll-reveal]")) return;
       if (element.classList.contains("scroll-reveal-text") || element.classList.contains("scroll-reveal-heading")) return;
+      if (element.parentElement?.closest(REVEAL_SELECTOR)) return;
+      splitTextIntoLetters(element);
       const isHeading = /^H[1-4]$/.test(element.tagName);
       element.classList.add(isHeading ? "scroll-reveal-heading" : "scroll-reveal-text");
       const bounds = element.getBoundingClientRect();
