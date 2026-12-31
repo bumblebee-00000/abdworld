@@ -2,8 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 const REVEAL_SELECTOR =
   "main h1, main h2, main h3, main h4, main p, main li, footer h1, footer h2, footer h3, footer h4, footer p, footer li";
 const VISUAL_REVEAL_SELECTOR =
@@ -269,60 +270,65 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={pathname}
-          initial={{ opacity: reduceMotion ? 1 : 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: reduceMotion ? 1 : 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.24,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
-      <AnimatePresence>
-        {showIntro && (
+    <MotionConfig
+      transition={{ type: "tween", duration: 0.42, ease: SMOOTH_EASE }}
+      reducedMotion="user"
+    >
+      <>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            className="site-intro-loader"
-            role="status"
-            aria-label="Loading ABD WORLD"
-            initial={{ opacity: 0 }}
+            key={pathname}
+            initial={{ opacity: reduceMotion ? 1 : 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.35 } }}
+            exit={{ opacity: reduceMotion ? 1 : 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.24,
+              ease: SMOOTH_EASE,
+            }}
           >
-            <div className="site-intro-content">
-              <motion.div
-                className="site-intro-card"
-                initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-              >
-                <motion.img
-                  className="site-intro-mark"
-                  src="/company-logo.png"
-                  alt="ABD WORLD"
-                  initial={{ scale: 0.96 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.65, ease: "easeOut" }}
-                />
-              </motion.div>
-              <span className="site-intro-caption">PREPARING YOUR EXPERIENCE</span>
-              <span className="site-intro-track" aria-hidden="true">
-                <motion.span
-                  className="site-intro-progress"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.85, ease: "easeInOut" }}
-                />
-              </span>
-            </div>
+            {children}
           </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        </AnimatePresence>
+        <AnimatePresence>
+          {showIntro && (
+            <motion.div
+              className="site-intro-loader"
+              role="status"
+              aria-label="Loading ABD WORLD"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.35 } }}
+            >
+              <div className="site-intro-content">
+                <motion.div
+                  className="site-intro-card"
+                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                >
+                  <motion.img
+                    className="site-intro-mark"
+                    src="/company-logo.png"
+                    alt="ABD WORLD"
+                    initial={{ scale: 0.96 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.65, ease: SMOOTH_EASE }}
+                  />
+                </motion.div>
+                <span className="site-intro-caption">PREPARING YOUR EXPERIENCE</span>
+                <span className="site-intro-track" aria-hidden="true">
+                  <motion.span
+                    className="site-intro-progress"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.85, ease: SMOOTH_EASE }}
+                  />
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </>
+    </MotionConfig>
   );
 }
