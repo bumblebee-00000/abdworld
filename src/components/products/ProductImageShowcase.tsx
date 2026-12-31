@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { Product } from '@/types';
 
 interface ProductImageShowcaseProps {
@@ -16,7 +16,7 @@ export default function ProductImageShowcase({ product }: ProductImageShowcasePr
     if (images.length < 2) return;
     const interval = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % images.length);
-    }, 3200);
+    }, 4200);
     return () => window.clearInterval(interval);
   }, [images.length]);
 
@@ -29,29 +29,35 @@ export default function ProductImageShowcase({ product }: ProductImageShowcasePr
 
   return (
     <>
-      <div className="absolute right-4 top-4 z-10 flex animate-float items-center overflow-hidden rounded-full border border-white/20 bg-white/10 shadow-lg backdrop-blur-sm">
-        <motion.img
-          key={`accent-${accentImage}`}
-          src={accentImage}
-          alt=""
-          initial={{ opacity: 0, scale: 1.15 }}
-          animate={{ opacity: 0.9, scale: 1 }}
-          transition={{ duration: 0.6 }}
-          className="h-14 w-14 object-cover"
-          loading="lazy"
-        />
+      <div className="absolute right-4 top-4 z-10 h-14 w-14 animate-float-slow overflow-hidden rounded-full border border-white/60 bg-white/70 shadow-lg backdrop-blur-sm">
+        <AnimatePresence initial={false} mode="sync">
+          <motion.img
+            key={`accent-${accentImage}`}
+            src={accentImage}
+            alt=""
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 0.95, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 h-full w-full object-cover"
+            loading="lazy"
+          />
+        </AnimatePresence>
       </div>
-      <div className="relative h-40 w-40 overflow-hidden rounded-full border-4 border-white/30 shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-500 group-hover:rotate-3 group-hover:scale-110">
-        <motion.img
-          key={`main-${mainImage}`}
-          src={mainImage}
-          alt={product.name}
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7 }}
-          className="h-full w-full object-cover"
-          loading="lazy"
-        />
+      <div className="relative h-40 w-40 overflow-hidden rounded-full border-4 border-white/70 shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-transform duration-700 group-hover:scale-105">
+        <AnimatePresence initial={false} mode="sync">
+          <motion.img
+            key={`main-${mainImage}`}
+            src={mainImage}
+            alt={product.name}
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 h-full w-full object-cover"
+            loading="lazy"
+          />
+        </AnimatePresence>
       </div>
     </>
   );
