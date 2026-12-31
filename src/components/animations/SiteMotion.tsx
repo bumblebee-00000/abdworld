@@ -6,6 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const REVEAL_SELECTOR =
   "main h1, main h2, main h3, main h4, main p, main li, footer h1, footer h2, footer h3, footer h4, footer p, footer li";
+const VISUAL_REVEAL_SELECTOR =
+  "main img:not(.site-intro-mark), main article, main figure, footer img";
 
 function splitTextIntoLetters(element: HTMLElement) {
   if (element.dataset.letterReveal === "true") return;
@@ -88,16 +90,19 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-in-view");
+        entry.target.classList.remove("scroll-reveal-pending", "site-visual-reveal-pending");
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
 
     const revealVisibleElements = () => {
-      document.querySelectorAll(".scroll-reveal-pending:not(.is-in-view)").forEach((element) => {
+      document.querySelectorAll(
+        ".scroll-reveal-pending:not(.is-in-view), .site-visual-reveal-pending:not(.is-in-view)"
+      ).forEach((element) => {
         const bounds = element.getBoundingClientRect();
         if (bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
         element.classList.add("is-in-view");
-        element.classList.remove("scroll-reveal-pending");
+        element.classList.remove("scroll-reveal-pending", "site-visual-reveal-pending");
         observer.unobserve(element);
       });
     };
@@ -119,9 +124,29 @@ export default function SiteMotion({ children }: { children: ReactNode }) {
       }
     };
 
+    const observeVisual = (element: Element) => {
+      if (!(element instanceof HTMLElement) || element.closest("[aria-hidden='true'], [data-no-scroll-reveal]")) return;
+      if (element.classList.contains("site-visual-reveal") || element.style.opacity || element.style.transform) return;
+
+      element.classList.add("site-visual-reveal");
+      const bounds = element.getBoundingClientRect();
+      if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+        element.classList.add("site-visual-reveal-pending");
+        window.requestAnimationFrame(() => {
+          element.classList.add("is-in-view");
+          element.classList.remove("site-visual-reveal-pending");
+        });
+      } else {
+        element.classList.add("site-visual-reveal-pending");
+        observer.observe(element);
+      }
+    };
+
     const scan = (root: ParentNode) => {
       if (root instanceof Element && root.matches(REVEAL_SELECTOR)) observeText(root);
+      if (root instanceof Element && root.matches(VISUAL_REVEAL_SELECTOR)) observeVisual(root);
       root.querySelectorAll(REVEAL_SELECTOR).forEach(observeText);
+      root.querySelectorAll(VISUAL_REVEAL_SELECTOR).forEach(observeVisual);
     };
 
     scan(document);
